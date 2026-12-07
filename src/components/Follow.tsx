@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { showWord } from '../lib/wordPopup';
 import { buildUp, tokenize, wordAtFraction, wordCount, wordTiming } from '../lib/follow';
 import { speakFollow, stopSpeaking } from '../lib/speech';
 import { colors, hint, T } from './ui';
@@ -66,14 +67,17 @@ export function useFollow() {
 }
 
 /** Text with the word being spoken highlighted. Words from `limit` on are faded (not being practised yet). */
-export function FollowText({ text, word, limit, style }: { text: string; word: number; limit?: number; style?: TextStyle }) {
+export function FollowText({ text, word, limit, style, onPress }: { text: string; word: number; limit?: number; style?: TextStyle; onPress?: () => void }) {
   const toks = useMemo(() => tokenize(text), [text]);
   return (
-    <Text style={style}>
+    <Text style={style} onPress={onPress} suppressHighlighting>
       {toks.map((t, i) =>
         t.word ? (
           <Text
             key={i}
+            onPress={onPress}
+            onLongPress={() => showWord(t.text)}
+            suppressHighlighting
             style={[
               t.index === word && styles.on,
               word >= 0 && t.index < word && styles.past,

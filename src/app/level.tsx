@@ -6,6 +6,7 @@ import { allPhrases, catEn, catRu, CATEGORIES, type Phrase } from '../data/phras
 import { gradeOf, LEVEL_NAMES, type Level } from '../lib/srs';
 import { useProgress } from '../lib/storage';
 import { Button, colors, hint, T } from '../components/ui';
+import { Words } from '../components/Words';
 
 const INFO: Record<Level, { title: string; color: string; hint: string }> = {
   hard: { title: LEVEL_NAMES.hard.ru, color: colors.hard, hint: 'Отме́тьте фра́зу «Почти́» и́ли «Зна́ю», и она́ перейдёт в тот спи́сок.' },
@@ -80,7 +81,7 @@ export default function LevelList() {
             onPress={() => router.push({ pathname: '/review', params: { deck: item.deck, id: item.id } })}
             style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}
           >
-            <Text style={styles.ru}>{item.ru}</Text>
+            <Words style={styles.ru} text={item.ru} onPress={() => router.push({ pathname: '/review', params: { deck: item.deck, id: item.id } })} />
           </Pressable>
         )}
       />

@@ -8,6 +8,7 @@ import { loadProgress, touchStreak, updateProgress, useProgress } from '../lib/s
 import { Peek } from '../components/Peek';
 import { SpeakControls } from '../components/SpeakControls';
 import { Button, Card, colors, Row, T, hint } from '../components/ui';
+import { Words } from '../components/Words';
 
 const byId = new Map(PROMPTS.map((p) => [p.id, p]));
 const SESSION_NEW = 5;
@@ -64,7 +65,7 @@ export default function Respond() {
         <T style={styles.label} en="Question">Вопро́с</T>
         {showText ? (
           <>
-            <Text style={styles.ru}>{current.ru}</Text>
+            <Words style={styles.ru} text={current.ru} />
             <Peek en={current.en} />
           </>
         ) : (
@@ -87,7 +88,7 @@ export default function Respond() {
           <T style={styles.section} en="Sample answers">Приме́ры отве́тов</T>
           {current.answers.map((a) => (
             <Card key={a.ru} style={styles.answer}>
-              <Text style={styles.answerRu}>{a.ru}</Text>
+              <Words style={styles.answerRu} text={a.ru} />
               <Peek en={a.en} />
               <Button label="🔊 Слу́шать" en="🔊 Listen" variant="outline" onPress={() => speakRu(a.ru, rate)} style={{ flex: 0 }} />
             </Card>

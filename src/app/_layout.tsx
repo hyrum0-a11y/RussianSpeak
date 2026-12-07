@@ -4,6 +4,7 @@ import { AppState, Pressable, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { colors, hint } from '../components/ui';
+import { WordPopup } from '../components/WordPopup';
 import { autoBackup } from '../lib/backup';
 import { setPreferredVoice } from '../lib/speech';
 import { useProgress } from '../lib/storage';
@@ -91,6 +92,7 @@ export default function RootLayout() {
         <Stack.Screen name="text" options={{ title: 'Текст' }} />
         <Stack.Screen name="listen" options={{ title: 'Слу́шать' }} />
       </Stack>
+      <WordPopup />
     </>
   );
 }

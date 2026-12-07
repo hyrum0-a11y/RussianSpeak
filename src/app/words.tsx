@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { removeWord, useProgress, type SavedWord } from '../lib/storage';
 import { speakRu } from '../lib/speech';
 import { Marked } from '../components/Marked';
+import { Words as RuWords } from '../components/Words';
 import { contexts } from '../lib/wiktionary';
 import { LEVEL_NAMES } from '../lib/srs';
 import { Button, colors, T } from '../components/ui';
@@ -59,9 +60,7 @@ function WordItem({ w, open, onPress }: { w: SavedWord; open: boolean; onPress: 
       {open ? (
         <>
           {w.meanings.slice(0, 3).map((m, i) => (
-            <Text key={i} style={styles.meaning}>
-              {i + 1}. {m}
-            </Text>
+            <RuWords key={i} style={styles.meaning} text={`${i + 1}. ${m}`} />
           ))}
           {contexts(w.word, w.examples, w.phrases).map((c, i) => (
             <Pressable key={i} onPress={() => speakRu(c.short)} onLongPress={() => c.full && speakRu(c.full)}>

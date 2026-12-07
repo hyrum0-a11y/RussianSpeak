@@ -5,6 +5,7 @@ import { apostropheToStress } from '../lib/compare';
 import { speakRu } from '../lib/speech';
 import { addCustomPhrase, removeCustomPhrase, useProgress } from '../lib/storage';
 import { Button, Card, colors, hint, T } from '../components/ui';
+import { Words } from '../components/Words';
 
 export default function Phrases() {
   const [p] = useProgress();
@@ -68,13 +69,14 @@ export default function Phrases() {
       renderItem={({ item }) => {
         const learned = (p?.cards[item.id]?.reps ?? 0) > 0;
         const isOpen = open === item.id;
+        const tap = () => {
+          speakRu(item.ru, rate);
+          setOpen(isOpen ? null : item.id);
+        };
         return (
           <Pressable
             style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}
-            onPress={() => {
-              speakRu(item.ru, rate);
-              setOpen(isOpen ? null : item.id);
-            }}
+            onPress={tap}
             onLongPress={
               item.deck === 'mine'
                 ? () =>
@@ -86,7 +88,7 @@ export default function Phrases() {
             }
           >
             <View style={{ flex: 1 }}>
-              <Text style={styles.ru}>{item.ru}</Text>
+              <Words style={styles.ru} text={item.ru} onPress={tap} />
               {isOpen || item.idiom ? <Text style={styles.en}>{item.en}</Text> : null}
               {isOpen && item.note ? <Text style={styles.note}>💡 {item.note}</Text> : null}
               {isOpen && item.deck === 'mine' ? <T style={styles.note} en="Long-press to delete.">Уде́рживайте, что́бы удали́ть.</T> : null}

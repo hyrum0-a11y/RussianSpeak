@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { allPhrases } from '../data/phrases';
 import { lookUp, lookUpEnglish, titleFor, wiktionaryUrl, type Entry } from '../lib/dictionary';
 import type { EnglishSense } from '../lib/wiktionary';
@@ -9,16 +9,29 @@ import { saveWord, useProgress } from '../lib/storage';
 import { dictKey, markWord, wordList } from '../lib/wiktionary';
 import { colors, hint, T } from '../components/ui';
 import { AskAI } from '../components/AskAI';
+import { Words } from '../components/Words';
+import { lexicon } from '../lib/lexicon';
 
 type Row = { word: string; key: string; lookup?: boolean };
 
 export default function Dictionary() {
   const [p] = useProgress();
+  const params = useLocalSearchParams<{ q?: string }>();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const custom = p?.custom;
 
   const words = useMemo(() => wordList(allPhrases(custom).map((x) => x.ru)), [custom]);
+
+  // Opened from the press-and-hold popup: show that word straight away.
+  useEffect(() => {
+    const w = typeof params.q === 'string' ? params.q.trim() : '';
+    if (!w) return;
+    const k = dictKey(w);
+    setQ(w);
+    setOpen(words.some((x) => x.key === k) ? k : `lookup:${k}`);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.q]);
 
   const rows: Row[] = useMemo(() => {
     const k = dictKey(q);
@@ -121,13 +134,19 @@ function Definition({ word, onPick }: { word: string; onPick: (w: string) => voi
   if (!entry) return <ActivityIndicator color={colors.primary} style={{ marginVertical: 8 }} />;
 
   if (!entry.found) {
+    // The offline dictionary knows most word forms (шла → идти), so offer those first.
+    let known: string[] = [];
+    try {
+      known = (lexicon().find(word)?.senses ?? []).map((x) => x.lemma.replace(/\u0301/g, ''));
+    } catch {}
+    const suggestions = [...new Set([...known, ...entry.suggestions])].filter((x) => x !== titleFor(word)).slice(0, 8);
     return (
       <View style={{ gap: 8 }}>
-        <T style={styles.muted} en={entry.suggestions.length ? 'This is probably a form of a word. Maybe:' : 'No entry.'}>
-          {entry.suggestions.length ? 'Э́то, наве́рное, фо́рма слова́. Мо́жет быть:' : 'Статьи́ нет.'}
+        <T style={styles.muted} en={suggestions.length ? 'This is probably a form of a word. Maybe:' : 'No entry.'}>
+          {suggestions.length ? 'Э́то, наве́рное, фо́рма слова́. Мо́жет быть:' : 'Статьи́ нет.'}
         </T>
         <View style={styles.chips}>
-          {entry.suggestions.map((s) => (
+          {suggestions.map((s) => (
             <Pressable key={s} onPress={() => onPick(s)} style={styles.chip}>
               <Text style={styles.chipText}>{s}</Text>
             </Pressable>
@@ -141,9 +160,7 @@ function Definition({ word, onPick }: { word: string; onPick: (w: string) => voi
     <View style={{ gap: 6 }}>
       {entry.title !== titleFor(word) ? <Text style={styles.muted}>{entry.title}</Text> : null}
       {entry.meanings.map((m, i) => (
-        <Text key={i} style={styles.meaning}>
-          {i + 1}. {m}
-        </Text>
+        <Words key={i} style={styles.meaning} text={`${i + 1}. ${m}`} />
       ))}
       <English title={entry.title} />
       <SaveWord title={entry.title} meanings={entry.meanings} examples={entry.examples} phrases={entry.phrases} />

@@ -5,6 +5,7 @@ import { Stack } from 'expo-router/stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePassages } from '../lib/texts';
 import { Chips, FollowText, SPEEDS, useFollow } from '../components/Follow';
+import { Words } from '../components/Words';
 import { AskAI } from '../components/AskAI';
 import { colors, hint, T } from '../components/ui';
 
@@ -107,9 +108,9 @@ export default function Reader() {
               style={[styles.line, i === cur && styles.lineOn]}
             >
               {i === cur ? (
-                <FollowText text={line} word={f.speaking ? f.word : -1} style={styles.lineText} />
+                <FollowText text={line} word={f.speaking ? f.word : -1} style={styles.lineText} onPress={() => start(i)} />
               ) : (
-                <Text style={[styles.lineText, cur >= 0 && i < cur && styles.past]}>{line}</Text>
+                <Words style={[styles.lineText, cur >= 0 && i < cur && styles.past]} text={line} onPress={() => start(i)} />
               )}
             </Pressable>
           ) : (
