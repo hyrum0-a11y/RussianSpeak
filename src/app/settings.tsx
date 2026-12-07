@@ -4,10 +4,13 @@ import { getRussianVoices, setPreferredVoice, speakRu } from '../lib/speech';
 import { pickRussianVoice, type VoiceInfo } from '../lib/speechText';
 import { resetProgress, useProgress } from '../lib/storage';
 import { BUILD_NUMBER } from '../lib/update';
+import { askPermission, DEFAULT_DAILY, dailyPool, sendTestCard } from '../lib/notify';
+import { timeLabel } from '../lib/daily';
 import { Button, Card, colors, Row, T } from '../components/ui';
 
 const RATES = [0.7, 0.9, 1.0];
 const NEW_PER_DAY = [5, 10, 20];
+const MINUTES = [0, 15, 30, 45];
 
 export default function Settings() {
   const [p, update] = useProgress();
@@ -17,6 +20,10 @@ export default function Settings() {
   }, []);
   if (!p) return null;
   const s = p.settings;
+  const daily = s.dailyCard ?? DEFAULT_DAILY;
+  const poolSize = dailyPool(p).length;
+  const setDaily = (d: Partial<typeof daily>) =>
+    update((prog) => ({ ...prog, settings: { ...prog.settings, dailyCard: { ...DEFAULT_DAILY, ...prog.settings.dailyCard, ...d } } }));
 
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
@@ -112,6 +119,62 @@ export default function Settings() {
             />
           ))}
         </Row>
+      </Card>
+
+      <Card style={styles.card}>
+        <T style={styles.h} en="Card of the day">Ка́рточка дня</T>
+        <T style={styles.body} en="Once a day your phone shows one phrase you marked Учу or Почти. Tap it to open that card.">
+          Раз в день телефо́н пока́жет одну́ фра́зу из «Учу́» и́ли «Почти́». Нажми́те на неё, что́бы откры́ть ка́рточку.
+        </T>
+        <Row>
+          <Button label="Вы́кл." en="Off" variant={daily.on ? 'outline' : 'solid'} onPress={() => setDaily({ on: false })} />
+          <Button
+            label="Вкл."
+            en="On"
+            variant={daily.on ? 'solid' : 'outline'}
+            onPress={async () => {
+              if (await askPermission()) setDaily({ on: true });
+              else
+                Alert.alert(
+                  'Уведомле́ния вы́ключены',
+                  'Разреши́те уведомле́ния для RussianSpeak в настро́йках Android, пото́м попро́буйте сно́ва.',
+                );
+            }}
+          />
+        </Row>
+        {daily.on && (
+          <>
+            <T style={styles.body} en="Time">Вре́мя: {timeLabel(daily.hour, daily.minute)}</T>
+            <Row>
+              <Button label="−1 ч" en="One hour earlier" variant="outline" onPress={() => setDaily({ hour: (daily.hour + 23) % 24 })} />
+              <Button label="+1 ч" en="One hour later" variant="outline" onPress={() => setDaily({ hour: (daily.hour + 1) % 24 })} />
+            </Row>
+            <Row>
+              {MINUTES.map((m) => (
+                <Button
+                  key={m}
+                  label={`:${String(m).padStart(2, '0')}`}
+                  en={`At ${m} minutes past the hour`}
+                  variant={daily.minute === m ? 'solid' : 'outline'}
+                  onPress={() => setDaily({ minute: m })}
+                />
+              ))}
+            </Row>
+            {poolSize === 0 ? (
+              <T style={styles.body} en="No phrases marked Учу or Почти yet, so nothing will be sent until you mark some.">
+                Пока́ нет фраз «Учу́» и́ли «Почти́», поэ́тому уведомле́ний не бу́дет, пока́ вы их не отме́тите.
+              </T>
+            ) : (
+              <Button
+                label="Прове́рить сейча́с"
+                en="Send one now to see what it looks like"
+                variant="outline"
+                style={{ flex: 0 }}
+                onPress={() => sendTestCard(p)}
+              />
+            )}
+          </>
+        )}
       </Card>
 
       <Card style={styles.card}>

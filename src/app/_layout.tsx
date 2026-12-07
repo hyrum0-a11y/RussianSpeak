@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { colors, hint } from '../components/ui';
 import { setPreferredVoice } from '../lib/speech';
 import { useProgress } from '../lib/storage';
+import { onCardTapped, planDailyCards } from '../lib/notify';
+import { gradeOf } from '../lib/srs';
 
 /** Top-right button on every screen: straight back to the home screen, however deep you are. */
 function HomeButton() {
@@ -28,6 +30,26 @@ export default function RootLayout() {
   useEffect(() => {
     setPreferredVoice(voiceId);
   }, [voiceId]);
+
+  // Card of the day: tapping the notification opens that card.
+  useEffect(() => onCardTapped((url) => router.push(url as never)), []);
+
+  // Re-plan the daily cards when the app opens, the setting changes, or your Учу/Почти list changes.
+  const daily = p?.settings.dailyCard;
+  const poolKey = p
+    ? Object.entries(p.cards)
+        .filter(([, c]) => gradeOf(c) !== 'easy')
+        .map(([id]) => id)
+        .sort()
+        .join('|')
+    : '';
+  const planKey = p ? `${daily?.on}:${daily?.hour}:${daily?.minute}:${poolKey}` : '';
+  useEffect(() => {
+    if (!planKey || !p) return;
+    const t = setTimeout(() => planDailyCards(p).catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planKey]);
 
   return (
     <>

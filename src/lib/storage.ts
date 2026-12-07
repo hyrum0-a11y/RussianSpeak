@@ -13,6 +13,8 @@ export type Settings = {
   front: 'ru' | 'en'; // what the phrase card shows first
   showPromptText: boolean; // show the Cyrillic question text in prompt drills
   holdHintDone?: boolean; // dismissed the "press and hold for English" tip
+  /** Opt-in daily notification with one Учу/Почти card. Off unless you turn it on. */
+  dailyCard?: { on: boolean; hour: number; minute: number };
 };
 
 /** A word saved from the dictionary, with example sentences to learn it in context. */
