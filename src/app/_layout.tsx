@@ -57,6 +57,7 @@ export default function RootLayout() {
         <Stack.Screen name="song" options={{ title: 'Пе́сня' }} />
         <Stack.Screen name="texts" options={{ title: 'Те́ксты' }} />
         <Stack.Screen name="text" options={{ title: 'Текст' }} />
+        <Stack.Screen name="listen" options={{ title: 'Слу́шать' }} />
       </Stack>
     </>
   );

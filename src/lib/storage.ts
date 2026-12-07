@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import type { CustomPhrase, Deck } from '../data/phrases';
 import type { CardState, Level } from './srs';
+import type { ListenSettings } from './listen';
 
 // Everything is stored on the device only.
 const KEY = 'russianspeak:v1';
@@ -13,6 +14,7 @@ export type Settings = {
   front: 'ru' | 'en'; // what the phrase card shows first
   showPromptText: boolean; // show the Cyrillic question text in prompt drills
   holdHintDone?: boolean; // dismissed the "press and hold for English" tip
+  listen?: ListenSettings; // listen-only mode choices
 };
 
 /** A word saved from the dictionary, with example sentences to learn it in context. */

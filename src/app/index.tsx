@@ -163,6 +163,14 @@ export default function Home() {
         <ModeTile icon="🎧" label="Дикта́нт" sub="Слу́шать и писа́ть" en="Dictation" subEn="hear & type" onPress={() => router.push('/dictation')} />
         <ModeTile icon="✏️" label="Про́пуск" sub="Оконча́ния" en="Fill in the blank" subEn="endings" onPress={() => router.push('/cloze')} />
       </View>
+      <Pressable onPress={() => router.push('/listen')} onLongPress={() => hint('Listen hands-free: your Учу and Почти phrases read aloud, even with the screen off')} style={({ pressed }) => [styles.songs, pressed && styles.pressed]}>
+        <Text style={styles.modeIcon}>🚗</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.modeLabel}>{'Слу́шать без рук'}</Text>
+          <Text style={styles.modeSub}>{'Фра́зы «Учу́» и «Почти́» вслух, да́же с вы́ключенным экра́ном'}</Text>
+        </View>
+        <Text style={styles.chev}>›</Text>
+      </Pressable>
       <Pressable onPress={() => router.push('/words')} onLongPress={() => hint('My words: new words, learned inside real sentences')} style={({ pressed }) => [styles.songs, pressed && styles.pressed]}>
         <Text style={styles.modeIcon}>📝</Text>
         <View style={{ flex: 1 }}>
