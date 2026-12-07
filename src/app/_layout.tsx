@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { Pressable, Text } from 'react-native';
+import { AppState, Pressable, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { colors, hint } from '../components/ui';
+import { autoBackup } from '../lib/backup';
 import { setPreferredVoice } from '../lib/speech';
 import { useProgress } from '../lib/storage';
+import { onCardTapped, planDailyCards } from '../lib/notify';
+import { gradeOf } from '../lib/srs';
 
 /** Top-right button on every screen: straight back to the home screen, however deep you are. */
 function HomeButton() {
@@ -28,6 +31,35 @@ export default function RootLayout() {
   useEffect(() => {
     setPreferredVoice(voiceId);
   }, [voiceId]);
+
+  // Card of the day: tapping the notification opens that card.
+  useEffect(() => onCardTapped((url) => router.push(url as never)), []);
+
+  // Re-plan the daily cards when the app opens, the setting changes, or your Учу/Почти list changes.
+  const daily = p?.settings.dailyCard;
+  const poolKey = p
+    ? Object.entries(p.cards)
+        .filter(([, c]) => gradeOf(c) !== 'easy')
+        .map(([id]) => id)
+        .sort()
+        .join('|')
+    : '';
+  const planKey = p ? `${daily?.on}:${daily?.hour}:${daily?.minute}:${poolKey}` : '';
+  useEffect(() => {
+    if (!planKey || !p) return;
+    const t = setTimeout(() => planDailyCards(p).catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planKey]);
+
+  // Daily copy to the backup folder: once when the app opens, and refreshed whenever you leave it.
+  useEffect(() => {
+    autoBackup();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') autoBackup(true);
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
     <>
@@ -57,6 +89,7 @@ export default function RootLayout() {
         <Stack.Screen name="song" options={{ title: 'Пе́сня' }} />
         <Stack.Screen name="texts" options={{ title: 'Те́ксты' }} />
         <Stack.Screen name="text" options={{ title: 'Текст' }} />
+        <Stack.Screen name="listen" options={{ title: 'Слу́шать' }} />
       </Stack>
     </>
   );

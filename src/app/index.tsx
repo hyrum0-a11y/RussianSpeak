@@ -4,11 +4,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { allPhrases, DECKS, phrasesIn } from '../data/phrases';
 import { PROMPTS } from '../data/prompts';
+import { autoBackup, BACKUP_FOLDER, chooseBackupFolder, dismissBackupOffer, useBackupMeta } from '../lib/backup';
 import { hasRussianVoice } from '../lib/speech';
 import { buildQueue, gradeOf, LEVEL_NAMES, type Level } from '../lib/srs';
 import { statusOf } from '../lib/status';
 import { newLeftToday, updateProgress, useProgress, type Progress } from '../lib/storage';
 import { checkForUpdate, installUpdate, type Update } from '../lib/update';
+import { restoreFromFile, restoreFromFolder } from '../components/Backup';
 import { ProgressBar } from '../components/ProgressBar';
 import { Button, colors, hint, T } from '../components/ui';
 
@@ -20,6 +22,7 @@ const LEVELS: { grade: Level; color: string }[] = [
 
 export default function Home() {
   const [p] = useProgress();
+  const backup = useBackupMeta();
   const [voiceOk, setVoiceOk] = useState(true);
   const [update, setUpdate] = useState<Update | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -76,6 +79,34 @@ export default function Home() {
           bodyEn="Open Settings → Russian voice for the steps to install one."
         />
       )}
+      {backup && !backup.offerDone && !backup.dirUri && (isEmpty(p) ? (
+        <Banner
+          tone="good"
+          title="Есть резе́рвная ко́пия?"
+          titleEn="Have a backup?"
+          body={`Е́сли вы ра́ньше по́льзовались RussianSpeak, мо́жно верну́ть прогре́сс из па́пки ${BACKUP_FOLDER} и́ли из фа́йла.`}
+          bodyEn={`If you used RussianSpeak before, you can bring your progress back from the ${BACKUP_FOLDER} folder or from a file.`}
+        >
+          <Button label="📁 Из па́пки" en={`From ${BACKUP_FOLDER}`} color={colors.good} onPress={() => restoreFromFolder()} style={{ flex: 0 }} />
+          <Button label="📄 Из фа́йла…" en="From a file (Drive, Downloads…)" color={colors.good} variant="outline" onPress={async () => {
+            if (await restoreFromFile()) dismissBackupOffer();
+          }} style={{ flex: 0 }} />
+          <Button label="Нет, начну́ с нуля́" en="No, start fresh" color={colors.good} variant="outline" onPress={() => dismissBackupOffer()} style={{ flex: 0 }} />
+        </Banner>
+      ) : (
+        <Banner
+          tone="good"
+          title="Резе́рвная ко́пия"
+          titleEn="Back up your progress"
+          body={`Приложе́ние мо́жет ка́ждый день сохраня́ть ко́пию прогре́сса в па́пку ${BACKUP_FOLDER}. Она́ оста́нется, да́же е́сли удали́ть приложе́ние. Вы́берите па́пку Music.`}
+          bodyEn={`The app can save a copy of your progress in ${BACKUP_FOLDER} every day. It stays even if you remove the app. Choose the Music folder.`}
+        >
+          <Button label="📁 Вы́брать па́пку" en="Choose folder" color={colors.good} onPress={async () => {
+            if (await chooseBackupFolder().catch(() => false)) await autoBackup(true);
+          }} style={{ flex: 0 }} />
+          <Button label="Не сейча́с" en="Not now (you can turn it on later in Settings)" color={colors.good} variant="outline" onPress={() => dismissBackupOffer()} style={{ flex: 0 }} />
+        </Banner>
+      ))}
       {!p.settings.holdHintDone && (
         <Banner
           tone="good"
@@ -163,6 +194,14 @@ export default function Home() {
         <ModeTile icon="🎧" label="Дикта́нт" sub="Слу́шать и писа́ть" en="Dictation" subEn="hear & type" onPress={() => router.push('/dictation')} />
         <ModeTile icon="✏️" label="Про́пуск" sub="Оконча́ния" en="Fill in the blank" subEn="endings" onPress={() => router.push('/cloze')} />
       </View>
+      <Pressable onPress={() => router.push('/listen')} onLongPress={() => hint('Listen hands-free: your Учу and Почти phrases read aloud, even with the screen off')} style={({ pressed }) => [styles.songs, pressed && styles.pressed]}>
+        <Text style={styles.modeIcon}>🚗</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.modeLabel}>{'Слу́шать без рук'}</Text>
+          <Text style={styles.modeSub}>{'Фра́зы «Учу́» и «Почти́» вслух, да́же с вы́ключенным экра́ном'}</Text>
+        </View>
+        <Text style={styles.chev}>›</Text>
+      </Pressable>
       <Pressable onPress={() => router.push('/words')} onLongPress={() => hint('My words: new words, learned inside real sentences')} style={({ pressed }) => [styles.songs, pressed && styles.pressed]}>
         <Text style={styles.modeIcon}>📝</Text>
         <View style={{ flex: 1 }}>
@@ -225,6 +264,11 @@ function FooterLink({ label, en, onPress }: { label: string; en: string; onPress
       <Text style={styles.footerText}>{label}</Text>
     </Pressable>
   );
+}
+
+/** Nothing learned yet: a new install, or progress was reset. */
+function isEmpty(p: Progress): boolean {
+  return Object.keys(p.cards).length === 0 && Object.keys(p.prompts).length === 0 && p.words.length === 0 && p.custom.length === 0;
 }
 
 function Banner({

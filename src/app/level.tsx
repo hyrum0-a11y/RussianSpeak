@@ -55,6 +55,15 @@ export default function LevelList() {
               onPress={() => router.push({ pathname: '/review', params: { level } })}
               style={{ flex: 0 }}
             />
+            <Button
+              label="🚗 Слу́шать без рук"
+              en="Listen hands-free to these phrases"
+              variant="outline"
+              color={info.color}
+              disabled={!items.length}
+              onPress={() => router.push({ pathname: '/listen', params: { grade: level } })}
+              style={{ flex: 0 }}
+            />
           </View>
         }
         ListEmptyComponent={<T style={styles.empty} en="No phrases here yet.">Здесь пока́ нет фраз.</T>}

@@ -30,6 +30,13 @@
     "plugins": [
       "expo-router",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#1F4E8C"
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "RussianSpeak uses the microphone so you can record and compare your pronunciation."
