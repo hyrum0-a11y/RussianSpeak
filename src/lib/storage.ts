@@ -90,6 +90,14 @@ export async function loadProgress(): Promise<Progress> {
   return cache;
 }
 
+/** Read progress again from storage (after a restore) and refresh every screen. */
+export async function reloadProgress(): Promise<Progress> {
+  cache = null;
+  const p = await loadProgress();
+  listeners.forEach((l) => l(p));
+  return p;
+}
+
 export async function updateProgress(fn: (p: Progress) => Progress): Promise<Progress> {
   const next = fn(await loadProgress());
   cache = next;
