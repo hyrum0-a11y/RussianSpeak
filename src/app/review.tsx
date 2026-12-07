@@ -9,6 +9,7 @@ import { Peek } from '../components/Peek';
 import { SpeakControls } from '../components/SpeakControls';
 import { SpeakAlong } from '../components/Follow';
 import { SpeechCheck } from '../components/SpeechCheck';
+import { Words } from '../components/Words';
 import { AskAI } from '../components/AskAI';
 import { Button, Card, colors, Row, T, hint } from '../components/ui';
 
@@ -166,7 +167,7 @@ export default function Review() {
     }
   }
 
-  const ru = <Text style={styles.ru}>{current.ru}</Text>;
+  const ru = <Words style={styles.ru} text={current.ru} />;
   // For idioms the note is a literal translation, so it belongs with the English.
   const tip = !current.idiom && current.note ? <Text style={styles.note}>💡 {current.note}</Text> : null;
 

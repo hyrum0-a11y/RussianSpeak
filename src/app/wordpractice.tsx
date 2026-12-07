@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { gradeWord, loadProgress, useProgress } from '../lib/storage';
 import { speakRu } from '../lib/speech';
 import { Marked } from '../components/Marked';
+import { Words } from '../components/Words';
 import { Button, Card, colors, Row, T } from '../components/ui';
 
 const ORDER = { undefined: 0, hard: 1, good: 2, easy: 3 } as Record<string, number>;
@@ -56,7 +57,7 @@ export default function WordPractice() {
     <ScrollView contentContainerStyle={styles.wrap}>
       <Text style={styles.progress}>{queue.length} left</Text>
       <Card style={styles.card}>
-        <Marked sentence={sentence} word={w.word} style={styles.sentence} />
+        <Marked sentence={sentence} word={w.word} style={styles.sentence} holdable />
         {item.full ? (
           <Pressable onPress={() => setFull(!full)} hitSlop={8}>
             <Text style={styles.link}>{full ? '◂ Ко́ротко' : 'Це́лое предложе́ние ▸'}</Text>
@@ -68,12 +69,10 @@ export default function WordPractice() {
             <View style={styles.divider} />
             <Text style={styles.word}>{w.word}</Text>
             {w.meanings.slice(0, 3).map((m, i) => (
-              <Text key={i} style={styles.meaning}>
-                {i + 1}. {m}
-              </Text>
+              <Words key={i} style={styles.meaning} text={`${i + 1}. ${m}`} />
             ))}
             {others.map((ex, i) => (
-              <Marked key={i} sentence={`• ${ex.short}`} word={w.word} style={styles.other} />
+              <Marked key={i} sentence={`• ${ex.short}`} word={w.word} style={styles.other} holdable />
             ))}
           </>
         ) : (

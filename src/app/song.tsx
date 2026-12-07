@@ -7,6 +7,7 @@ import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-ifram
 import { lineAt, loadSongs, saveSong, type Song } from '../lib/songs';
 import { LyricsFinder } from '../components/LyricsFinder';
 import { Button, colors, hint, Row, T } from '../components/ui';
+import { Words } from '../components/Words';
 
 /** What the lyrics view needs from either player. */
 type Transport = {
@@ -212,7 +213,16 @@ function SingAlong({
                 delayLongPress={350}
                 style={[styles.line, i === cur && styles.lineOn]}
               >
-                <Text style={[styles.lineText, i === cur && styles.lineTextOn, i < cur && styles.linePast]}>{line}</Text>
+                <Words
+                  style={[styles.lineText, i === cur && styles.lineTextOn, i < cur && styles.linePast]}
+                  text={line}
+                  onPress={() => {
+                    const ti = song.times[i];
+                    if (ti != null) tr.seek(ti + song.offset);
+                    setFollow(true);
+                  }}
+                  action={{ label: '⏱ Э́та строка́ звучи́т сейча́с', en: 'This line is playing now (fixes lyrics that run ahead or behind)', run: () => syncTo(i) }}
+                />
               </Pressable>
             ))}
             <Pressable onLongPress={() => hint("🔎 Change lyrics")} onPress={() => setFinding(true)} hitSlop={8}>
@@ -260,8 +270,8 @@ function SingAlong({
           </View>
         ) : null}
         {timed ? (
-          <T style={styles.syncTip} en="Lyrics ahead or behind? Press and hold the line you hear right now.">
-            Текст спеши́т и́ли отстаёт? Уде́рживайте строку́, кото́рая звучи́т сейча́с.
+          <T style={styles.syncTip} en="Lyrics ahead or behind? Press and hold a word in the line you hear right now, then tap ⏱.">
+            Текст спеши́т и́ли отстаёт? Уде́рживайте сло́во в строке́, кото́рая звучи́т сейча́с, и нажми́те ⏱.
           </T>
         ) : null}
       </View>

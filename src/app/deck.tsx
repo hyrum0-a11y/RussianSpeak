@@ -7,6 +7,7 @@ import { buildQueue } from '../lib/srs';
 import { STATUS_EN, STATUS_LABEL, statusOf, type Status } from '../lib/status';
 import { newLeftToday, useProgress } from '../lib/storage';
 import { Button, colors, hint, Row, T } from '../components/ui';
+import { Words } from '../components/Words';
 import { ProgressBar } from '../components/ProgressBar';
 
 const STATUS_ORDER: Status[] = ['due', 'learning', 'new', 'learned'];
@@ -154,7 +155,7 @@ function Item({ item, status, onPress }: { item: Phrase; status: Status; onPress
     <Pressable onPress={onPress} style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}>
       <View style={[styles.dot, { backgroundColor: STATUS_COLOR[status] }]} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.ru}>{item.ru}</Text>
+        <Words style={styles.ru} text={item.ru} onPress={onPress} />
         {item.idiom ? <Text style={styles.en}>{item.en}</Text> : null}
       </View>
       <Text style={[styles.status, { color: STATUS_COLOR[status] }]}>{STATUS_LABEL[status]}</Text>

@@ -1,5 +1,7 @@
 import { Alert, Platform, Pressable, StyleSheet, Text, ToastAndroid, View, type TextStyle, type ViewStyle } from 'react-native';
 import type { ReactNode } from 'react';
+import { showLabel } from '../lib/wordPopup';
+import { textOf, Words } from './Words';
 
 export const colors = {
   bg: '#F6F4EF',
@@ -16,15 +18,24 @@ export const colors = {
   record: '#B03A2E',
 };
 
-/** Show the English for a Russian label (press and hold anything to see it). */
-export function hint(en?: string) {
+/**
+ * Show the English for a Russian label (press and hold anything to see it).
+ * Pass the Russian too and the popup also lets you look up each of its words.
+ */
+export function hint(en?: string, ru?: string) {
+  if (ru && /[а-яё]/i.test(ru)) return showLabel(ru, en);
   if (!en) return;
   if (Platform.OS === 'android') ToastAndroid.show(en, ToastAndroid.SHORT);
   else Alert.alert(en);
 }
 
-/** Russian text that shows its English when you press and hold it. */
+/**
+ * Russian text that shows its English when you press and hold it. Holding a word also
+ * shows that word's dictionary form and meaning.
+ */
 export function T({ en, style, children, numberOfLines }: { en?: string; style?: TextStyle | TextStyle[]; children: ReactNode; numberOfLines?: number }) {
+  const plain = en ? textOf(children) : null;
+  if (plain != null) return <Words text={plain} en={en} style={style} numberOfLines={numberOfLines} />;
   return (
     <Text style={style} numberOfLines={numberOfLines} onLongPress={en ? () => hint(en) : undefined} suppressHighlighting>
       {children}
@@ -56,7 +67,7 @@ export function Button({
   return (
     <Pressable
       onPress={onPress}
-      onLongPress={en ? () => hint(en) : undefined}
+      onLongPress={() => hint(en, label)}
       disabled={disabled}
       accessibilityRole="button"
       style={({ pressed }) => [
