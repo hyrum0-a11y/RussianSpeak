@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { Pressable, Text } from 'react-native';
+import { AppState, Pressable, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { colors, hint } from '../components/ui';
+import { autoBackup } from '../lib/backup';
 import { setPreferredVoice } from '../lib/speech';
 import { useProgress } from '../lib/storage';
 
@@ -28,6 +29,15 @@ export default function RootLayout() {
   useEffect(() => {
     setPreferredVoice(voiceId);
   }, [voiceId]);
+
+  // Daily copy to the backup folder: once when the app opens, and refreshed whenever you leave it.
+  useEffect(() => {
+    autoBackup();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') autoBackup(true);
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
     <>

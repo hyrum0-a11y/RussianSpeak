@@ -4,6 +4,7 @@ import { getRussianVoices, setPreferredVoice, speakRu } from '../lib/speech';
 import { pickRussianVoice, type VoiceInfo } from '../lib/speechText';
 import { resetProgress, useProgress } from '../lib/storage';
 import { BUILD_NUMBER } from '../lib/update';
+import { BackupCard } from '../components/Backup';
 import { Button, Card, colors, Row, T } from '../components/ui';
 
 const RATES = [0.7, 0.9, 1.0];
@@ -115,8 +116,12 @@ export default function Settings() {
       </Card>
 
       <Card style={styles.card}>
+        <BackupCard />
+      </Card>
+
+      <Card style={styles.card}>
         <T style={styles.h} en="Progress">Прогре́сс</T>
-        <T style={styles.body} en={`Your progress is saved only on this phone. App build: ${BUILD_NUMBER || 'dev'}.`}>Прогре́сс храни́тся то́лько на э́том телефо́не. Сбо́рка: {BUILD_NUMBER || 'dev'}.</T>
+        <T style={styles.body} en={`Your progress is saved on this phone (and in your backups). App build: ${BUILD_NUMBER || 'dev'}.`}>Прогре́сс храни́тся на э́том телефо́не (и в резе́рвных ко́пиях). Сбо́рка: {BUILD_NUMBER || 'dev'}.</T>
         <Button
           label="Сбро́сить весь прогре́сс" en="Reset all progress"
           color={colors.again}
