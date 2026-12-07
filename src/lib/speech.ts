@@ -32,7 +32,7 @@ export function speakRu(text: string, rate = 0.9, onDone?: () => void) {
   if (!resolving) resolving = resolveVoice();
   resolving.then(() => {
     // Passing an explicit Russian voice stops the engine from reading Cyrillic with an English voice.
-    Speech.speak(forSpeech(text), { language: 'ru-RU', voice: resolved, rate, onDone });
+    Speech.speak(forSpeech(text), { language: 'ru-RU', voice: resolved, rate, onDone, onError: onDone ? () => onDone() : undefined });
   });
 }
 
@@ -71,4 +71,10 @@ export function speakFollow(
       onBoundary: (ev: { charIndex: number }) => on.word?.(wordAtChar(spoken, ev.charIndex)),
     });
   });
+}
+
+/** English, only for listen mode when you've opted in. Uses the phone's default English voice. */
+export function speakEn(text: string, rate = 0.9, onDone?: () => void) {
+  Speech.stop();
+  Speech.speak(text, { language: 'en-US', rate, onDone, onError: () => onDone?.() });
 }

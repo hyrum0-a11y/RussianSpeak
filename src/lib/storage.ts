@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import type { CustomPhrase, Deck } from '../data/phrases';
 import type { CardState, Level } from './srs';
+import type { ListenSettings } from './listen';
 
 // Everything is stored on the device only.
 const KEY = 'russianspeak:v1';
@@ -15,6 +16,7 @@ export type Settings = {
   holdHintDone?: boolean; // dismissed the "press and hold for English" tip
   /** Opt-in daily notification with one Учу/Почти card. Off unless you turn it on. */
   dailyCard?: { on: boolean; hour: number; minute: number };
+  listen?: ListenSettings; // listen-only mode choices
 };
 
 /** A word saved from the dictionary, with example sentences to learn it in context. */
